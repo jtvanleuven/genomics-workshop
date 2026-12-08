@@ -328,6 +328,7 @@ p code, li code, td code {
 .schedule-table tr:nth-child(even) td { background: var(--light); }
 .schedule-table .time { font-weight: 600; color: var(--dark); white-space: nowrap; }
 .schedule-table .who  { font-size: 12px; color: var(--lgray); }
+.schedule-table td code { color: var(--dark); font-weight: 600; background: none; }
 
 /* ── Index Cards ─────────────────────────────────────────────── */
 .day-grid {
