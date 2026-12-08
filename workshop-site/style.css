@@ -405,12 +405,20 @@ p code, li code, td code {
   margin: 20px 0 24px;
   text-align: center;
 }
+.slide-figure a {
+  display: inline-block;
+  cursor: zoom-in;
+}
 .slide-figure img {
-  max-width: 100%;
+  max-width: min(560px, 100%);
   border-radius: 8px;
   box-shadow: 0 2px 14px rgba(0,0,0,0.13);
   display: block;
   margin: 0 auto;
+  transition: box-shadow 0.15s;
+}
+.slide-figure a:hover img {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.22);
 }
 .slide-figure figcaption {
   margin-top: 8px;

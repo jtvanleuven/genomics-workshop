@@ -41,8 +41,8 @@
       <div class="section-title">Where Are We in the Pipeline?</div>
       <p>Today we tackle the first two stages of the bioinformatics workflow: quality control and read trimming. Here's the full pipeline we'll follow over the course:</p>
       <figure class="slide-figure">
-        <img src="images/pipeline-overview.png" alt="Bioinformatics pipeline: Sequence reads → Quality Control → Alignment to Genome → Alignment Cleanup → Variant Calling, with file formats FASTQ, SAM/BAM, and VCF labeled">
-        <figcaption>The full pipeline from raw reads to variant calls. File formats at each stage are shown on the right. Today: FASTQ → Quality Control.</figcaption>
+        <a href="images/pipeline-overview.png" target="_blank"><img src="images/pipeline-overview.png" alt="Bioinformatics pipeline: Sequence reads → Quality Control → Alignment to Genome → Alignment Cleanup → Variant Calling, with file formats FASTQ, SAM/BAM, and VCF labeled"></a>
+        <figcaption>The full pipeline from raw reads to variant calls. File formats at each stage are shown on the right. Today: FASTQ → Quality Control. <em>(Click to enlarge)</em></figcaption>
       </figure>
     </div>
 
@@ -87,15 +87,15 @@ grep NNNNNNNNNN SRR2589044_1.fastq > bad_reads.txt</code></pre>
       </table>
 
       <figure class="slide-figure">
-        <img src="images/fastq-format.png" alt="Annotated FASTQ record showing Label, Sequence, Q scores (as ASCII characters), and an example base quality lookup">
-        <figcaption>An annotated FASTQ record. Each base in the sequence has a corresponding quality score character on line 4.</figcaption>
+        <a href="images/fastq-format.png" target="_blank"><img src="images/fastq-format.png" alt="Annotated FASTQ record showing Label, Sequence, Q scores (as ASCII characters), and an example base quality lookup"></a>
+        <figcaption>An annotated FASTQ record. Each base in the sequence has a corresponding quality score character on line 4. <em>(Click to enlarge)</em></figcaption>
       </figure>
 
       <p>Quality scores are <strong>Phred scores</strong> encoded as ASCII characters. A score of 30 means a 1-in-1000 chance of error (99.9% accurate).</p>
 
       <figure class="slide-figure">
-        <img src="images/phred-scores.png" alt="Phred quality score table: Q10 = 1 in 10 errors (90% accuracy), Q20 = 1 in 100 (99%), Q30 = 1 in 1000 (99.9%), Q40 = 1 in 10000 (99.99%)">
-        <figcaption>Phred quality score reference. Q30 is typically the minimum threshold for downstream analysis.</figcaption>
+        <a href="images/phred-scores.png" target="_blank"><img src="images/phred-scores.png" alt="Phred quality score table: Q10 = 1 in 10 errors (90% accuracy), Q20 = 1 in 100 (99%), Q30 = 1 in 1000 (99.9%), Q40 = 1 in 10000 (99.99%)"></a>
+        <figcaption>Phred quality score reference. Q30 is typically the minimum threshold for downstream analysis. <em>(Click to enlarge)</em></figcaption>
       </figure>
     </div>
 
@@ -153,18 +153,18 @@ chmod u+x fastp     # make it executable
       <h2>Use a loop to run fastp on all samples</h2>
 
       <figure class="slide-figure">
-        <img src="images/loop-anatomy.png" alt="Loop anatomy diagram: 'for filename in *.dat / do / echo $filename / done' with callouts labeling each part — Starts the loop, Variable name, List to loop over, do/done bracket commands, $ gets the value">
-        <figcaption>Anatomy of a bash <code>for</code> loop. The variable name is your choice; <code>$variable</code> retrieves its value inside the loop.</figcaption>
+        <a href="images/loop-anatomy.png" target="_blank"><img src="images/loop-anatomy.png" alt="Loop anatomy diagram: 'for filename in *.dat / do / echo $filename / done' with callouts labeling each part — Starts the loop, Variable name, List to loop over, do/done bracket commands, $ gets the value"></a>
+        <figcaption>Anatomy of a bash <code>for</code> loop. The variable name is your choice; <code>$variable</code> retrieves its value inside the loop. <em>(Click to enlarge)</em></figcaption>
       </figure>
 
       <figure class="slide-figure">
-        <img src="images/variable-name-value.png" alt="Diagram showing 'filename' as the Variable NAME (the box label / address) and 'basilisk.dat' as the Variable VALUE (what's inside the box)">
-        <figcaption>Think of a variable as a labeled box: <code>filename</code> is the label, <code>$filename</code> opens the box to get what's inside.</figcaption>
+        <a href="images/variable-name-value.png" target="_blank"><img src="images/variable-name-value.png" alt="Diagram showing 'filename' as the Variable NAME (the box label / address) and 'basilisk.dat' as the Variable VALUE (what's inside the box)"></a>
+        <figcaption>Think of a variable as a labeled box: <code>filename</code> is the label, <code>$filename</code> opens the box to get what's inside. <em>(Click to enlarge)</em></figcaption>
       </figure>
 
       <figure class="slide-figure">
-        <img src="images/symbol-meanings.png" alt="Same Symbols Different Meanings: the > symbol means shell prompt when printed by the shell, or redirect output when you type it; the $ symbol means shell prompt when printed, or get variable value when you type it">
-        <figcaption>The <code>&gt;</code> and <code>$</code> symbols each have two meanings depending on context — printed by the shell (prompt) vs. typed by you (instruction).</figcaption>
+        <a href="images/symbol-meanings.png" target="_blank"><img src="images/symbol-meanings.png" alt="Same Symbols Different Meanings: the > symbol means shell prompt when printed by the shell, or redirect output when you type it; the $ symbol means shell prompt when printed, or get variable value when you type it"></a>
+        <figcaption>The <code>&gt;</code> and <code>$</code> symbols each have two meanings depending on context — printed by the shell (prompt) vs. typed by you (instruction). <em>(Click to enlarge)</em></figcaption>
       </figure>
 
       <div class="code-block">
@@ -187,6 +187,15 @@ for file in ~/dc_workshop/00_data/*_1.fastq.gz; do
     --reads_to_process 500000
 done</code></pre>
       </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Your Workshop Directory Structure</div>
+      <p>By this point in Day 2 you've worked in <code>00_data</code>, <code>01_qc</code>, and <code>02_trimmed_reads</code>. Here's the full layout of your <code>dc_workshop</code> folder — you'll fill in the remaining directories on Days 3 and 4.</p>
+      <figure class="slide-figure">
+        <a href="images/directory-structure.png" target="_blank"><img src="images/directory-structure.png" alt="dc_workshop directory tree: 00_data, 01_qc, 02_trimmed_reads, 03_ref_genome, 04_alignment, 05_genomic_variants"></a>
+        <figcaption>Your workshop folder structure. If you're ever unsure where a file should go, check back here. <em>(Click to enlarge)</em></figcaption>
+      </figure>
     </div>
 
     <div class="section">
