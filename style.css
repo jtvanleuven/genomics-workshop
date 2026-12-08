@@ -165,10 +165,10 @@ a:hover { color: var(--accent); text-decoration: underline; }
 .section-title .badge.tip  { background: var(--warn); color: var(--black); }
 
 h2 { font-size: 18px; font-weight: 600; color: var(--dark); margin: 28px 0 10px; }
-h3 { font-size: 15px; font-weight: 600; color: var(--gray); margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+h3 { font-size: 15px; font-weight: 600; color: var(--dark); margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-p { margin-bottom: 12px; color: var(--gray); }
-ul, ol { margin: 0 0 14px 20px; color: var(--gray); }
+p { margin-bottom: 12px; color: var(--black); }
+ul, ol { margin: 0 0 14px 20px; color: var(--black); }
 li { margin-bottom: 4px; }
 
 /* ── Code Blocks ─────────────────────────────────────────────── */
@@ -322,12 +322,12 @@ p code, li code, td code {
 .schedule-table td {
   padding: 10px 16px;
   border-bottom: 1px solid #E2E8F0;
-  color: var(--gray);
+  color: var(--black);
   vertical-align: top;
 }
 .schedule-table tr:nth-child(even) td { background: var(--light); }
 .schedule-table .time { font-weight: 600; color: var(--dark); white-space: nowrap; }
-.schedule-table .who  { font-size: 12px; color: var(--lgray); }
+.schedule-table .who  { font-size: 12px; color: var(--gray); }
 .schedule-table td code { color: var(--dark); font-weight: 600; background: none; }
 
 /* ── Index Cards ─────────────────────────────────────────────── */
@@ -366,10 +366,10 @@ p code, li code, td code {
   text-transform: none;
   letter-spacing: 0;
 }
-.day-card p { font-size: 13px; color: var(--gray); margin: 0; }
+.day-card p { font-size: 13px; color: var(--black); margin: 0; }
 .day-card .card-date {
   font-size: 12px;
-  color: var(--lgray);
+  color: var(--gray);
   margin-top: 12px;
 }
 
@@ -378,7 +378,7 @@ p code, li code, td code {
 .link-list li { padding: 6px 0; border-bottom: 1px solid #F1F5F9; }
 .link-list li:last-child { border-bottom: none; }
 .link-list a { font-weight: 500; }
-.link-list .link-desc { display: block; font-size: 13px; color: var(--lgray); }
+.link-list .link-desc { display: block; font-size: 13px; color: var(--gray); }
 
 /* ── Page nav ────────────────────────────────────────────────── */
 .page-nav {
@@ -423,7 +423,7 @@ p code, li code, td code {
 .slide-figure figcaption {
   margin-top: 8px;
   font-size: 0.84em;
-  color: #666;
+  color: var(--gray);
   font-style: italic;
 }
 
