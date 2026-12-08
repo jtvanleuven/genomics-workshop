@@ -230,7 +230,7 @@ code {
 .op  { color: #94A3B8; }   /* operators */
 
 /* inline code */
-p code, li code {
+p code, li code, td code {
   background: #EFF6FF;
   color: var(--dark);
   padding: 1px 5px;
@@ -398,6 +398,25 @@ p code, li code {
 }
 .page-nav a:hover { color: var(--accent); text-decoration: none; }
 .page-nav .next { margin-left: auto; }
+
+/* ── Slide Figures ──────────────────────────────────────────── */
+.slide-figure {
+  margin: 20px 0 24px;
+  text-align: center;
+}
+.slide-figure img {
+  max-width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.13);
+  display: block;
+  margin: 0 auto;
+}
+.slide-figure figcaption {
+  margin-top: 8px;
+  font-size: 0.84em;
+  color: #666;
+  font-style: italic;
+}
 
 /* ── Mobile ──────────────────────────────────────────────────── */
 .menu-toggle {

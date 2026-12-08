@@ -38,6 +38,15 @@
   <div class="content">
 
     <div class="section">
+      <div class="section-title">Where Are We in the Pipeline?</div>
+      <p>Today we tackle the first two stages of the bioinformatics workflow: quality control and read trimming. Here's the full pipeline we'll follow over the course:</p>
+      <figure class="slide-figure">
+        <img src="images/pipeline-overview.png" alt="Bioinformatics pipeline: Sequence reads → Quality Control → Alignment to Genome → Alignment Cleanup → Variant Calling, with file formats FASTQ, SAM/BAM, and VCF labeled">
+        <figcaption>The full pipeline from raw reads to variant calls. File formats at each stage are shown on the right. Today: FASTQ → Quality Control.</figcaption>
+      </figure>
+    </div>
+
+    <div class="section">
       <div class="section-title">Inspecting Your FASTQ Files</div>
       <p>Navigate to your data directory and look at what you downloaded:</p>
       <div class="code-block">
@@ -76,7 +85,18 @@ grep NNNNNNNNNN SRR2589044_1.fastq > bad_reads.txt</code></pre>
         <tr><td>3</td><td>Separator</td><td><code>+</code></td></tr>
         <tr><td>4</td><td>Quality scores (ASCII encoded)</td><td><code>IIIIIHFEE...</code></td></tr>
       </table>
+
+      <figure class="slide-figure">
+        <img src="images/fastq-format.png" alt="Annotated FASTQ record showing Label, Sequence, Q scores (as ASCII characters), and an example base quality lookup">
+        <figcaption>An annotated FASTQ record. Each base in the sequence has a corresponding quality score character on line 4.</figcaption>
+      </figure>
+
       <p>Quality scores are <strong>Phred scores</strong> encoded as ASCII characters. A score of 30 means a 1-in-1000 chance of error (99.9% accurate).</p>
+
+      <figure class="slide-figure">
+        <img src="images/phred-scores.png" alt="Phred quality score table: Q10 = 1 in 10 errors (90% accuracy), Q20 = 1 in 100 (99%), Q30 = 1 in 1000 (99.9%), Q40 = 1 in 10000 (99.99%)">
+        <figcaption>Phred quality score reference. Q30 is typically the minimum threshold for downstream analysis.</figcaption>
+      </figure>
     </div>
 
     <div class="section">
@@ -131,6 +151,22 @@ chmod u+x fastp     # make it executable
       </div>
 
       <h2>Use a loop to run fastp on all samples</h2>
+
+      <figure class="slide-figure">
+        <img src="images/loop-anatomy.png" alt="Loop anatomy diagram: 'for filename in *.dat / do / echo $filename / done' with callouts labeling each part — Starts the loop, Variable name, List to loop over, do/done bracket commands, $ gets the value">
+        <figcaption>Anatomy of a bash <code>for</code> loop. The variable name is your choice; <code>$variable</code> retrieves its value inside the loop.</figcaption>
+      </figure>
+
+      <figure class="slide-figure">
+        <img src="images/variable-name-value.png" alt="Diagram showing 'filename' as the Variable NAME (the box label / address) and 'basilisk.dat' as the Variable VALUE (what's inside the box)">
+        <figcaption>Think of a variable as a labeled box: <code>filename</code> is the label, <code>$filename</code> opens the box to get what's inside.</figcaption>
+      </figure>
+
+      <figure class="slide-figure">
+        <img src="images/symbol-meanings.png" alt="Same Symbols Different Meanings: the > symbol means shell prompt when printed by the shell, or redirect output when you type it; the $ symbol means shell prompt when printed, or get variable value when you type it">
+        <figcaption>The <code>&gt;</code> and <code>$</code> symbols each have two meanings depending on context — printed by the shell (prompt) vs. typed by you (instruction).</figcaption>
+      </figure>
+
       <div class="code-block">
         <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
         <pre><code># Simple loop — prints each sample name
@@ -187,6 +223,7 @@ done</div>
       <div class="section-title">Workshop Slides</div>
       <ul class="link-list">
         <li><a href="https://docs.google.com/presentation/d/15pgQElBHdG1zEvoWQ5WjrZ4bYBrovZL-/edit?usp=sharing" target="_blank">Day 2 Slide Deck</a><span class="link-desc">Google Slides used in today's session</span></li>
+        <li><a href="https://docs.google.com/presentation/d/1_aymRKticXY3SiKvRnUN9G51F5A_Ji5a8BOgBIlWHas/edit?usp=sharing" target="_blank">Day 2 Slide Deck (Part 2)</a><span class="link-desc">Google Slides used in today's session</span></li>
       </ul>
     </div>
 
