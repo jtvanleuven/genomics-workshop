@@ -173,16 +173,9 @@ goose --version</code></pre>
         <li>Name: <code>mindrouter</code></li>
         <li>API URL: <code>https://mindrouter.uidaho.edu</code> (no <code>/v1</code> and no trailing path; goose adds the rest itself)</li>
         <li>API key: paste your <code>mr2_...</code> key</li>
-        <li>Model: <code>default-agent-large</code> (see below)</li>
+        <li>Model: <code>default-agent-large</code> (or another from the list below)</li>
       </ol>
-      <p><strong>Which model?</strong> MindRouter matches model names exactly. Use the alias <code>default-agent-large</code>: it supports tools, which goose needs to run commands and edit files. <code>default-llm-large</code> also supports tools and works as a fallback. You can browse all models on your MindRouter dashboard.</p>
-      <p>If goose never asked you for a model, set it with environment variables (these override the saved setup):</p>
-      <div class="code-block">
-        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>export GOOSE_PROVIDER=mindrouter
-export GOOSE_MODEL=default-agent-large</code></pre>
-      </div>
-      <p>Add those two lines to <code>~/.bashrc</code> (or <code>~/.zshrc</code>) to make them permanent. You can also edit <code>~/.config/goose/config.yaml</code>.</p>
+      <p><strong>Which model?</strong> See the <a href="https://mindrouter.uidaho.edu/models" target="_blank">list of available MindRouter models</a>. Model names must match exactly.</p>
       <p>For reference, goose saves your provider as a small JSON file (in <code>~/.config/goose/custom_providers/</code>). A working one looks like this. Your key is <em>not</em> stored in it; goose reads it from the environment variable named in <code>api_key_env</code>:</p>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">json</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
@@ -199,12 +192,6 @@ export GOOSE_MODEL=default-agent-large</code></pre>
     { "name": "openai/gpt-oss-20b" }
   ]
 }</code></pre>
-      </div>
-      <p>Test your key and URL without goose (this check uses MindRouter's own API path, which does include <code>/v1</code>):</p>
-      <p> <code>curl -H "Authorization: Bearer mr2_YOUR_KEY" https://mindrouter.uidaho.edu/v1/models</code> should list the available models.</p>
-      <div class="callout tip">
-        <div class="callout-title">Menu wording and URL can differ</div>
-        <p>Goose changes its menus between versions. If setup fails, check the <a href="https://block.github.io/goose/docs/getting-started/providers" target="_blank">Goose provider docs</a> and the MindRouter docs, and we'll sort it out together.</p>
       </div>
 
       <h2>Step 4 — Try it</h2>
