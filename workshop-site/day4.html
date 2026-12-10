@@ -171,10 +171,19 @@ goose --version</code></pre>
         <li>Choose <strong>Configure Providers</strong></li>
         <li>Choose <strong>Add Custom Provider</strong> (or <strong>OpenAI Compatible</strong>)</li>
         <li>Name: <code>mindrouter</code></li>
-        <li>API URL: <code>https://mindrouter.uidaho.edu/v1</code></li>
+        <li>API URL: <code>https://mindrouter.uidaho.edu/v1</code> (the <code>/v1</code> at the end matters: it's the API version path, and goose adds the rest)</li>
         <li>API key: paste your <code>mr2_...</code> key</li>
-        <li>Model: pick one from the list MindRouter shows (the exact name must match the catalog)</li>
+        <li>Model: <code>default-agent-large</code> (see below)</li>
       </ol>
+      <p><strong>Which model?</strong> MindRouter matches model names exactly. Use the alias <code>default-agent-large</code>: it supports tools, which goose needs to run commands and edit files. <code>default-llm-large</code> also supports tools and works as a fallback. You can browse all models on your MindRouter dashboard.</p>
+      <p>If goose never asked you for a model, set it with environment variables (these override the saved setup):</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>export GOOSE_PROVIDER=mindrouter
+export GOOSE_MODEL=default-agent-large</code></pre>
+      </div>
+      <p>Add those two lines to <code>~/.bashrc</code> (or <code>~/.zshrc</code>) to make them permanent. You can also edit <code>~/.config/goose/config.yaml</code>.</p>
+      <p>Test your key and URL without goose: <code>curl -H "Authorization: Bearer mr2_YOUR_KEY" https://mindrouter.uidaho.edu/v1/models</code> should list the available models.</p>
       <div class="callout tip">
         <div class="callout-title">Menu wording and URL can differ</div>
         <p>Goose changes its menus between versions, and the API URL above is our best guess from the MindRouter docs (<code>/v1</code> is the OpenAI-compatible path). If setup fails, check the <a href="https://block.github.io/goose/docs/getting-started/providers" target="_blank">Goose provider docs</a> and the MindRouter docs, and we'll sort it out together.</p>
@@ -191,6 +200,33 @@ goose session</code></pre>
         <div class="prompt-label">🤖 Prompt — type this into your goose session</div>
         <div class="prompt-text">Look at the files in this directory and explain what each subfolder is for. Then check 05_genomic_variants/filtered and tell me how many variants are in each VCF file.</div>
         <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
+      </div>
+
+      <h2>Bigger task: add new samples to your analysis</h2>
+      <p>Now give goose a real job. This prompt asks it to study your existing pipeline, extend it to new samples, and check its own work. Replace each <code>[path]</code> with a real path first. For example: project <code>~/dc_workshop</code>, scripts <code>~/dc_workshop/run_variant_calling.sh</code>, reference <code>~/dc_workshop/03_ref_genome/rel606.fasta</code>. Put the new reads and the GFF wherever you like, and tell goose where.</p>
+      <div class="prompt-box">
+        <div class="prompt-label">🤖 Prompt — type this into your goose session</div>
+        <div class="prompt-text">Help me add new samples to my existing genome-resequencing analysis.
+
+Project directory: [path]
+Existing scripts: [path]
+New reads: [path]
+Reference genome: [path]
+Reference annotation: [path]
+Metadata: [path, if available]
+
+First inspect my project and explain the existing workflow, software, parameters, and file-naming conventions. Ask about anything unclear rather than guessing. Be careful not to read and get stuck on large files.
+
+Adapt my existing scripts to process the new samples with the same methods and parameters. Keep my original files unchanged, write results to a separate directory, and handle differences in single/paired-end reads and filenames correctly. Please go online and pick interesting samples (e.g., cit mutators) to add to the analysis.
+
+After processing, check that each sample produced valid alignments, alignment statistics, and filtered variant files. Report any failures and create a table summarizing sample IDs, QC results, and variant counts.
+
+Give me the commands to reproduce the analysis, a list of outputs, and a short explanation of any changes or assumptions. Do not invent missing metadata or claim success without checking the outputs. You are currently working on a large server with significant computational power, so feel free to multithread commands (up to 10 threads).</div>
+        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
+      </div>
+      <div class="callout warn">
+        <div class="callout-title">Stay in control</div>
+        <p>Read what goose proposes before approving commands. Don't let it delete or overwrite your original files, and check its claims against the actual output files. Goose can only "go online" if your setup allows web access, and cluster compute nodes often don't have it. If it can't find samples, give it accession numbers yourself.</p>
       </div>
 
     </div>
