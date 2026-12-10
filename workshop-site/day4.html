@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Day 4 — Automation &amp; IGV</title>
+<title>Day 4 — Check, IGV &amp; Goose</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,9 +21,9 @@
     <a href="day1.html">Day 1 — Command Line<span class="day-label">Tue Dec 1</span></a>
     <a href="day2.html">Day 2 — QC &amp; Trimming<span class="day-label">Thu Dec 3</span></a>
     <a href="day3.html">Day 3 — Variant Calling<span class="day-label">Tue Dec 8</span></a>
-    <a href="day4.html">Day 4 — Automation &amp; IGV<span class="day-label">Thu Dec 10</span></a>
-    <a href="day5.html">Day 5 — Intro to R<span class="day-label">Tue Dec 15</span></a>
-    <a href="day6.html">Day 6 — R Visualization<span class="day-label">Thu Dec 17</span></a>
+    <a href="day4.html">Day 4 — Check, IGV &amp; Goose<span class="day-label">Thu Dec 10</span></a>
+    <a href="day5.html">Day 5 — Open Session<span class="day-label">Tue Dec 15</span></a>
+    <a href="day6.html">Day 6 — R: Wrangling &amp; Plots<span class="day-label">Thu Dec 17</span></a>
   </nav>
   <div class="sidebar-footer">Tues &amp; Thurs · 3:00–5:30 PST<br>IRIC 352 / Zoom</div>
 </aside>
@@ -31,54 +31,173 @@
 <div class="main">
   <header class="page-header">
     <div class="day-tag">Day 4 · Thursday, December 10</div>
-    <h1>Automation &amp; IGV</h1>
-    <div class="meta"><span>AI writes run_variant_calling.sh</span><span>Screen sessions, visualizing alignments</span></div>
+    <h1>Check, Visualize &amp; Meet Goose</h1>
+    <div class="meta"><span>Verify the AI-written script</span><span>Download results, view alignments in IGV</span><span>Command-line goose + MindRouter</span></div>
   </header>
 
   <div class="content">
 
     <div class="section">
-      <div class="section-title">The Key AI Day <span class="badge ai">AI</span></div>
-      <p>On Day 3 you ran the pipeline manually for one sample. Today, instead of writing the automation script yourself, you'll <strong>ask AI to write it</strong> for all 6 samples — then read, understand, and run it.</p>
+      <div class="section-title">Did the AI Script Work? <span class="badge ai">AI</span></div>
+      <p>On Day 3 you had a chatbot write a script that loops over all 6 samples. Before we trust the output, check it. Every sample should have produced a sorted BAM, its index, a flagstat file, and a filtered VCF.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>cd ~/dc_workshop
+
+ls 04_alignments/bam/*.sorted.bam        # expect 6 files
+ls 04_alignments/bam/*.bai               # expect 6 files
+ls 05_genomic_variants/filtered/*.vcf    # expect 6 files
+
+# How many reads aligned? (look at the "mapped" line)
+cat 04_alignments/bam/SRR2584866_flagstat.txt
+
+# How many variants survived filtering, per sample?
+grep -vc "^#" 05_genomic_variants/filtered/*.vcf</code></pre>
+      </div>
+
       <div class="callout warn">
-        <div class="callout-title">Before you run: read the script</div>
-        <p>Ask the AI to explain any part you don't understand before executing. Only run a script you understand.</p>
+        <div class="callout-title">If something is missing</div>
+        <p>Don't just re-run. Read the error, then ask AI what it means (prompt below). Compare your script to the reference script at the bottom of this page.</p>
       </div>
-
-      <h2>Prompt AI to write the full script</h2>
       <div class="prompt-box">
         <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">Write a bash script called run_variant_calling.sh that automates the full variant-calling pipeline for multiple E. coli samples on a Linux HPC (University of Idaho Marvin/Zaphod cluster using module load). The script should:
-
-1. Use module load to load: bwa, samtools, bcftools
-2. Include set -e to stop if any command fails
-3. Define a variable for the reference genome: ~/dc_workshop/03_ref_genome/rel606.fasta
-4. Run bwa index on the reference genome
-5. Create output directories with mkdir -p: 04_alignments/sam, 04_alignments/bam, 04_alignments/bcf, 05_genomic_variants/vcf, 05_genomic_variants/filtered
-6. Loop over all *.trim.fastq.gz files in ~/dc_workshop/02_trimmed_reads/ and for each: extract the sample base name, assign descriptive variable names for all output file paths (sam, bam, sorted_bam, stats, raw_bcf, variants, final_variants), then run: bwa mem → samtools view → samtools sort → samtools index → samtools flagstat (save to a stats file) → bcftools mpileup → bcftools call --ploidy 1 -m -v → vcfutils.pl varFilter
-7. Add a comment above every major command
-
-Format with blank lines between major steps for readability.</div>
+        <div class="prompt-text">My bash variant-calling script ran on a Linux HPC but only produced output for some of my 6 samples. Here is the script: [paste script]. Here is the error or the output of ls on my output directories: [paste output]. What is most likely going wrong, and how do I fix it without re-running samples that already finished?</div>
         <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
       </div>
 
-      <h2>Ask AI to explain parts you don't understand</h2>
-      <div class="prompt-box">
-        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">In my bash automation script, I have this line: base=$(basename ${file} .trim.fastq.gz). Explain what basename does here and why I'm stripping ".trim.fastq.gz" from the filename. Also explain the ${base} syntax — why the curly braces?</div>
-        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
-      </div>
-
-      <div class="prompt-box">
-        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">My bash script starts with "set -e". What does this do and why is it important in a bioinformatics pipeline? What happens if I leave it out?</div>
-        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
-      </div>
     </div>
 
     <div class="section">
-      <div class="section-title">The Automation Script</div>
-      <p>Create it with <code>nano run_variant_calling.sh</code>, paste the AI output, save with Ctrl+O → Enter → Ctrl+X.</p>
+      <div class="section-title">Downloading Files from the HPC</div>
+      <p>To look at an alignment on your own computer you need to copy a few files off the cluster. You'll need:</p>
+      <table class="schedule-table">
+        <tr><th>File</th><th>Location on the HPC</th></tr>
+        <tr><td><code>rel606.fasta</code> and <code>rel606.fasta.fai</code></td><td><code>~/dc_workshop/03_ref_genome/</code></td></tr>
+        <tr><td><code>SRR2584866.aligned.sorted.bam</code> and <code>.bam.bai</code></td><td><code>~/dc_workshop/04_alignments/bam/</code></td></tr>
+        <tr><td><code>SRR2584866_final_variants.vcf</code></td><td><code>~/dc_workshop/05_genomic_variants/filtered/</code></td></tr>
+      </table>
+      <p>If <code>rel606.fasta.fai</code> doesn't exist, make it on the cluster with <code>module load samtools; samtools faidx ~/dc_workshop/03_ref_genome/rel606.fasta</code>.</p>
+
+      <h2>Option 1 — OnDemand file browser (what we'll mostly use)</h2>
+      <p>In the OnDemand web interface open <strong>Files → Home Directory</strong>, browse to the folder, select a file, and click <strong>Download</strong>. Repeat for each file above.</p>
+
+      <h2>Option 2 — scp from a terminal on your own computer</h2>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>mkdir -p ~/igv_files && cd ~/igv_files
+
+scp your_username@ford.ibest.uidaho.edu:~/dc_workshop/03_ref_genome/rel606.fasta* .
+scp your_username@ford.ibest.uidaho.edu:~/dc_workshop/04_alignments/bam/SRR2584866.aligned.sorted.bam* .
+scp your_username@ford.ibest.uidaho.edu:~/dc_workshop/05_genomic_variants/filtered/SRR2584866_final_variants.vcf .</code></pre>
+      </div>
+
+      <p>Keep the <code>.bam</code> and <code>.bam.bai</code> in the same folder. IGV needs the index next to the BAM.</p>
+
+      <h2>The gene annotation (GFF) file</h2>
+      <p>A GFF file lists where genes sit on the genome, so IGV can show which gene each variant lands in. Download it straight to your computer:</p>
+      <ul class="link-list">
+        <li><a href="https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/017/985/GCA_000017985.1_ASM1798v1/GCA_000017985.1_ASM1798v1_genomic.gff.gz" target="_blank">E. coli B REL606 annotation (GFF, gzipped)</a><span class="link-desc">NCBI · GCA_000017985.1_ASM1798v1_genomic.gff.gz. Unzip it after downloading (double-click, or <code>gunzip</code>).</span></li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Visualizing Alignments in IGV</div>
+      <p><strong>IGV (Integrative Genomics Viewer)</strong> is a desktop genome browser. It lets you scroll along a genome and see the reads that aligned to each position, the coverage at each base, the variants you called, and the genes underneath. It's how you check whether a called variant looks real or like a sequencing or alignment artifact.</p>
+      <ul class="link-list">
+        <li><a href="https://igv.org/doc/desktop/DownloadPage/" target="_blank">Download IGV (desktop)</a><span class="link-desc">Mac, Windows, and Linux installers. Needs Java 21 or newer; the installers usually bundle it.</span></li>
+        <li><a href="https://igv.org/doc/desktop/" target="_blank">IGV user guide</a><span class="link-desc">Reference documentation</span></li>
+        <li><a href="https://igv.org/app/" target="_blank">igv.org/app (web version)</a><span class="link-desc">Backup if you can't install the desktop app</span></li>
+      </ul>
+
+      <h2>Load your data</h2>
+      <ol>
+        <li><strong>Genomes → Load Genome from File</strong> — select <code>rel606.fasta</code></li>
+        <li><strong>File → Load from File</strong> — select <code>SRR2584866.aligned.sorted.bam</code></li>
+        <li><strong>File → Load from File</strong> — select <code>SRR2584866_final_variants.vcf</code></li>
+        <li><strong>File → Load from File</strong> — select the unzipped <code>.gff</code> file</li>
+        <li>Type a position or gene name in the search box, or click a variant, and inspect the read pileup</li>
+      </ol>
+      <p>We'll cover how to read the display together in class.</p>
+      <div class="prompt-box">
+        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
+        <div class="prompt-text">I'm viewing an E. coli alignment in IGV (Integrative Genomics Viewer) with a BAM file, a VCF file showing called SNPs, and a GFF gene annotation track. Explain what I'm looking at: what do the colored read bars represent, what does the coverage histogram show, and how can I tell whether a called variant is a real mutation versus a sequencing error?</div>
+        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
+      </div>
+
+    </div>
+
+    <div class="section">
+      <div class="section-title">Meet Goose: an AI Agent in Your Terminal <span class="badge ai">AI</span></div>
+      <p><strong>Goose</strong> is an open-source AI agent that runs in your terminal. Unlike a chatbot in a browser, it can read your files, run commands, and edit scripts for you (it asks before doing anything risky). To power it we'll connect it to <strong>MindRouter</strong>, the University of Idaho's own AI service. It runs on university hardware, so your prompts stay on campus.</p>
+      <ul class="link-list">
+        <li><a href="https://block.github.io/goose/" target="_blank">Goose documentation</a><span class="link-desc">Install guide, providers, and extensions</span></li>
+        <li><a href="https://block.github.io/goose/docs/getting-started/installation" target="_blank">Goose installation page</a></li>
+        <li><a href="https://mindrouter.uidaho.edu/" target="_blank">MindRouter (U of I)</a><span class="link-desc">Sign in with your Vandal account</span></li>
+        <li><a href="https://www.lib.uidaho.edu/datahub/mindrouter.html" target="_blank">MindRouter and VandalChat: Library guide</a><span class="link-desc">Sign-in help and what data is safe to use</span></li>
+        <li><a href="https://mindrouter.ai/documentation.html" target="_blank">MindRouter API documentation</a><span class="link-desc">OpenAI-compatible API reference</span></li>
+      </ul>
+      <div class="callout warn">
+        <div class="callout-title">Campus network or VPN required</div>
+        <p>MindRouter is only reachable from the University network. Off campus, connect to the <a href="https://support.uidaho.edu/TDClient/40/Portal/KB/Article/3816/How-to-Install-and-Connect-to-University-of-Idaho-VPN" target="_blank">University VPN</a> first. Check OIT's <a href="https://support.uidaho.edu/TDClient/40/Portal/KB/Article/3464/Guidance-for-Artificial-Intelligence" target="_blank">AI guidance</a> before sending any sensitive data.</p>
+      </div>
+
+      <h2>Step 1 — Get a MindRouter API key</h2>
+      <ol>
+        <li>Go to <a href="https://mindrouter.uidaho.edu/" target="_blank">mindrouter.uidaho.edu</a> (on campus or VPN) and sign in with your Vandal credentials.</li>
+        <li>Open your dashboard and create an API key. Keys start with <code>mr2_</code>.</li>
+        <li>Copy it somewhere safe. Treat it like a password and never paste it into a script you share or a GitHub repo.</li>
+      </ol>
+      <p>Stuck finding the key page? Email <a href="mailto:rcds@uidaho.edu">rcds@uidaho.edu</a> or ask in class.</p>
+
+      <h2>Step 2 — Install the Goose CLI</h2>
+      <p>Goose's CLI runs on macOS and Linux (on Windows, use WSL). Install it on your own computer, or on the HPC if you want it next to your data:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>curl -fsSL https://github.com/block/goose/releases/download/stable/download_cli.sh | CONFIGURE=false bash
+
+goose --version</code></pre>
+      </div>
+
+      <p>If <code>goose</code> isn't found, add it to your path: <code>export PATH="$HOME/.local/bin:$PATH"</code></p>
+
+      <h2>Step 3 — Point Goose at MindRouter</h2>
+      <p>MindRouter speaks the OpenAI API format, so we add it to Goose as a custom OpenAI-compatible provider:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>goose configure</code></pre>
+      </div>
+
+      <ol>
+        <li>Choose <strong>Configure Providers</strong></li>
+        <li>Choose <strong>Add Custom Provider</strong> (or <strong>OpenAI Compatible</strong>)</li>
+        <li>Name: <code>mindrouter</code></li>
+        <li>API URL: <code>https://mindrouter.uidaho.edu/v1</code></li>
+        <li>API key: paste your <code>mr2_...</code> key</li>
+        <li>Model: pick one from the list MindRouter shows (the exact name must match the catalog)</li>
+      </ol>
+      <div class="callout tip">
+        <div class="callout-title">Menu wording and URL can differ</div>
+        <p>Goose changes its menus between versions, and the API URL above is our best guess from the MindRouter docs (<code>/v1</code> is the OpenAI-compatible path). If setup fails, check the <a href="https://block.github.io/goose/docs/getting-started/providers" target="_blank">Goose provider docs</a> and the MindRouter docs, and we'll sort it out together.</p>
+      </div>
+
+      <h2>Step 4 — Try it</h2>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>cd ~/dc_workshop
+goose session</code></pre>
+      </div>
+
+      <div class="prompt-box">
+        <div class="prompt-label">🤖 Prompt — type this into your goose session</div>
+        <div class="prompt-text">Look at the files in this directory and explain what each subfolder is for. Then check 05_genomic_variants/filtered and tell me how many variants are in each VCF file.</div>
+        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
+      </div>
+
+    </div>
+
+    <div class="section">
+      <div class="section-title">Reference: the Automation Script</div>
+      <p>Compare against yours if something didn't run. Yours will differ in style, and that's fine as long as it produces the same outputs.</p>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
         <pre><code>#!/bin/bash
@@ -141,58 +260,23 @@ done
 
 echo "Pipeline complete!"</code></pre>
       </div>
-    </div>
 
-    <div class="section">
-      <div class="section-title">Running the Script</div>
-      <div class="code-block">
-        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>cd ~/dc_workshop
-
-chmod u+x run_variant_calling.sh   # make executable
-
-screen -S script                   # create a screen session
-screen -ls                         # confirm you're attached
-
-./run_variant_calling.sh           # run (~10 minutes for all 6 samples)
-
-# Press Ctrl+A then D to detach while it runs
-screen -r script                   # re-attach when done</code></pre>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Visualizing Alignments in IGV</div>
-      <p>Open <a href="https://igv.org/app/" target="_blank">igv.org/app</a> in your browser:</p>
-      <ol>
-        <li><strong>Genome → Load from file</strong> — select <code>rel606.fasta</code> and <code>rel606.fasta.fai</code></li>
-        <li><strong>Tracks → Load from file</strong> — select <code>SRR2584866.aligned.sorted.bam</code> and <code>.bam.bai</code></li>
-        <li>Add the <code>SRR2584866_final_variants.vcf</code> track</li>
-        <li>Navigate to a variant position and inspect the read pileup</li>
-      </ol>
-
-      <div class="prompt-box">
-        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">I'm viewing an E. coli alignment in IGV (Integrative Genomics Viewer) with a BAM file and a VCF file showing called SNPs. Explain what I'm looking at: what do the colored read bars represent, what does the coverage histogram show, and how can I tell whether a called variant is a real mutation versus a sequencing error?</div>
-        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
-      </div>
-
-      <h2>Modify the script</h2>
       <div class="prompt-box">
         <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
         <div class="prompt-text">Here is my bash variant-calling script: [paste your script]. Modify it to: (1) skip the alignment step if the sorted BAM file already exists for a sample, (2) print the total number of variants found for each sample after filtering, and (3) write a summary log file listing each sample and its variant count.</div>
         <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
       </div>
+
     </div>
 
     <div class="callout tip">
       <div class="callout-title">End of Day 4</div>
-      <p>Your script has processed all 6 samples — filtered VCF files are in <code>05_genomic_variants/filtered/</code>. Next session: move to R to analyze and visualize the variant data. <a href="https://forms.gle/Vz7xaZ8WZdNaf4zRA" target="_blank">Day 4 feedback form →</a></p>
+      <p>You've verified your pipeline output, inspected an alignment in IGV, and connected goose to MindRouter. <a href="https://forms.gle/Vz7xaZ8WZdNaf4zRA" target="_blank">Day 4 feedback form →</a></p>
     </div>
 
     <div class="page-nav">
       <a href="day3.html">← Day 3: Variant Calling</a>
-      <a class="next" href="day5.html">Day 5: Intro to R →</a>
+      <a class="next" href="day5.html">Day 5 →</a>
     </div>
 
   </div>

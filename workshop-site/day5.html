@@ -21,9 +21,9 @@
     <a href="day1.html">Day 1 — Command Line<span class="day-label">Tue Dec 1</span></a>
     <a href="day2.html">Day 2 — QC &amp; Trimming<span class="day-label">Thu Dec 3</span></a>
     <a href="day3.html">Day 3 — Variant Calling<span class="day-label">Tue Dec 8</span></a>
-    <a href="day4.html">Day 4 — Automation &amp; IGV<span class="day-label">Thu Dec 10</span></a>
-    <a href="day5.html">Day 5 — Intro to R<span class="day-label">Tue Dec 15</span></a>
-    <a href="day6.html">Day 6 — R Visualization<span class="day-label">Thu Dec 17</span></a>
+    <a href="day4.html">Day 4 — Check, IGV &amp; Goose<span class="day-label">Thu Dec 10</span></a>
+    <a href="day5.html">Day 5 — Open Session<span class="day-label">Tue Dec 15</span></a>
+    <a href="day6.html">Day 6 — R: Wrangling &amp; Plots<span class="day-label">Thu Dec 17</span></a>
   </nav>
   <div class="sidebar-footer">Tues &amp; Thurs · 3:00–5:30 PST<br>IRIC 352 / Zoom</div>
 </aside>
@@ -31,157 +31,20 @@
 <div class="main">
   <header class="page-header">
     <div class="day-tag">Day 5 · Tuesday, December 15</div>
-    <h1>Introduction to R</h1>
-    <div class="meta"><span>RStudio setup, reading VCF files, dplyr data wrangling</span><span>AI writes the import code</span></div>
+    <h1>Open Session</h1>
+    <div class="meta"><span>Content to be announced</span></div>
   </header>
 
   <div class="content">
-
     <div class="section">
-      <div class="section-title">Set Up Your R Project</div>
-      <p>In RStudio: <strong>File → New Project → New Directory → New Project</strong>. Name it <code>genomics_analysis</code> in your home directory. Then create subdirectories in the Terminal:</p>
-      <div class="code-block">
-        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>mkdir data data/vcfs data/flagstats results plots</code></pre>
-      </div>
-
-      <p>Copy your results from the HPC (run in a local terminal):</p>
-      <div class="code-block">
-        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>scp jvanleuven@ford.ibest.uidaho.edu:~/dc_workshop/05_genomic_variants/filtered/*.vcf data/vcfs/
-scp -r jvanleuven@ford.ibest.uidaho.edu:~/dc_workshop/01_qc data/
-scp jvanleuven@ford.ibest.uidaho.edu:~/dc_workshop/04_alignments/bam/*.txt data/flagstats/</code></pre>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Load Required Packages</div>
-      <div class="code-block">
-        <div class="code-header"><span class="code-lang">R</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code># Install if needed (only once)
-install.packages("tidyverse")
-install.packages("vcfR")
-install.packages("ape")
-
-# Load for this session
-library(tidyverse)
-library(vcfR)
-library(ape)</code></pre>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Reading a Single VCF File</div>
-      <div class="code-block">
-        <div class="code-header"><span class="code-lang">R</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code># Basic read
-vcf <- read.table("data/vcfs/SRR2584853_final_variants.vcf")
-head(vcf)
-dim(vcf)
-str(vcf)
-
-# Better: use vcfR for structured access
-vcf <- read.vcfR("data/vcfs/SRR2584853_final_variants.vcf")
-vcf_clean <- vcfR2tidy(vcf)
-vcf_data <- vcf_clean$fix    # the variant table
-rm(vcf, vcf_clean)           # keep the environment clean</code></pre>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Combining All Samples <span class="badge ai">AI</span></div>
-      <p>We need to read all 6 VCF files and combine them into one data frame. Prompt AI to write this:</p>
-
-      <div class="prompt-box">
-        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">Write R code that reads all VCF files in the directory "data/vcfs/" using the vcfR package, extracts the variant table ($fix) from each using vcfR2tidy(), adds a column called "ID" with the sample name extracted from the filename (everything before the first underscore), and combines all samples into a single data frame called combined_vcfs. Use a for loop. Remove intermediate objects to keep the environment clean. Show how to verify all 6 samples are present using table().</div>
-        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
-      </div>
-
-      <h2>What the loop looks like</h2>
-      <div class="code-block">
-        <div class="code-header"><span class="code-lang">R</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>files <- list.files("data/vcfs")
-
-combined_vcfs <- data.frame(matrix(ncol = 25))
-names(combined_vcfs) <- names(vcf_data)
-
-for (i in 1:length(files)) {
-  file <- files[i]
-  vcf <- read.vcfR(paste("data/vcfs/", file, sep = ""))
-  vcf_clean <- vcfR2tidy(vcf)
-  vcf_data <- vcf_clean$fix
-  vcf_data$ID <- str_split(file, "_", simplify = T)[1]
-  rm(vcf, vcf_clean, file)
-  combined_vcfs <- rbind(combined_vcfs, vcf_data)
-}
-
-combined_vcfs <- combined_vcfs %>% filter(!is.na(CHROM))
-table(combined_vcfs$ID)</code></pre>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Wrangling the Variant Data</div>
-      <div class="code-block">
-        <div class="code-header"><span class="code-lang">R</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>variants <- combined_vcfs %>%
-  select(ID, POS, REF, ALT, QUAL, INDEL, DP, MQ)
-
-dim(variants)
-mean(variants$DP)
-
-# Count variants per sample
-cnt_tab <- variants %>%
-  group_by(ID) %>%
-  summarize(tot_muts = n()) %>%
-  arrange(desc(tot_muts))
-
-cnt_tab</code></pre>
-      </div>
-
-      <div class="prompt-box">
-        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">I have an R data frame called "variants" with columns: ID (sample name), POS (genomic position), REF (reference allele), ALT (alternate allele), QUAL (quality score), INDEL (TRUE/FALSE), DP (read depth), MQ (mapping quality). Write tidyverse/dplyr code to: (1) count how many variants each sample has, sorted descending; (2) calculate the mean and median read depth per sample; (3) separate SNPs from indels and count each type per sample.</div>
-        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">More AI Activities <span class="badge ai">AI</span></div>
-
-      <h2>Understand the pipe operator</h2>
-      <div class="prompt-box">
-        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">In R's tidyverse, what does the pipe operator %>% do? Rewrite this code without pipes so I can see what each step does:
-
-variants %>%
-  group_by(ID) %>%
-  summarize(tot_muts = n()) %>%
-  arrange(desc(tot_muts))
-
-Also explain group_by(), summarize(), and n() individually.</div>
-        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
-      </div>
-
-      <h2>Debug an R error</h2>
-      <div class="prompt-box">
-        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">I'm running R code to analyze VCF files from a genomics workshop and I got this error: [paste error message]. Here is the code that caused it: [paste your code]. What does this error mean and how do I fix it?</div>
-        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
-      </div>
-    </div>
-
-    <div class="callout tip">
-      <div class="callout-title">End of Day 5</div>
-      <p>You have a combined <code>variants</code> data frame with all 6 samples' SNP data. Tomorrow: visualize everything with ggplot2.</p>
+      <div class="section-title">Coming Soon</div>
+      <p>This session's plan is still being finalized. The R introduction (RStudio setup, reading VCF files, dplyr) now lives on <a href="day6.html">Day 6</a>.</p>
     </div>
 
     <div class="page-nav">
-      <a href="day4.html">← Day 4: Automation</a>
-      <a class="next" href="day6.html">Day 6: R Visualization →</a>
+      <a href="day4.html">← Day 4: Check, Visualize &amp; Meet Goose</a>
+      <a class="next" href="day6.html">Day 6: R →</a>
     </div>
-
   </div>
 </div>
 
