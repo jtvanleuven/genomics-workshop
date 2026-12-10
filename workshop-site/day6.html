@@ -222,13 +222,13 @@ ggplot(cnt_tab_meta, aes(x = generation, y = tot_muts)) +
       <div class="section-title">Annotating Variants with Gene Info <span class="badge ai">AI</span></div>
       <div class="prompt-box">
         <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">I have an R data frame "variants" with a column POS (genomic position) for E. coli variants. I'll download a GFF annotation file using ape::read.gff(). Write R code to: (1) download the GFF from ftp://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/017/985/GCA_000017985.1_ASM1798v1/GCA_000017985.1_ASM1798v1_genomic.gff.gz and save to "data/Rel606.gff.gz"; (2) read it and filter to CDS features; (3) extract gene name and product from the attributes column using str_extract() and str_remove(); (4) for each variant, find which CDS it falls within and add gene and product columns — label intergenic variants as "intergenic". Use a for loop with if/else.</div>
+        <div class="prompt-text">I have an R data frame "variants" with a column POS (genomic position) for E. coli variants. I'll download a GFF annotation file using ape::read.gff(). Write R code to: (1) download the GFF from ftp://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/017/985/GCF_000017985.1_ASM1798v1/GCF_000017985.1_ASM1798v1_genomic.gff.gz and save to "data/Rel606.gff.gz"; (2) read it and filter to CDS features; (3) extract gene name and product from the attributes column using str_extract() and str_remove(); (4) for each variant, find which CDS it falls within and add gene and product columns — label intergenic variants as "intergenic". Use a for loop with if/else.</div>
         <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
       </div>
 
       <div class="code-block">
         <div class="code-header"><span class="code-lang">R</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>url <- "ftp://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/017/985/GCA_000017985.1_ASM1798v1/GCA_000017985.1_ASM1798v1_genomic.gff.gz"
+        <pre><code>url <- "ftp://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/017/985/GCF_000017985.1_ASM1798v1/GCF_000017985.1_ASM1798v1_genomic.gff.gz"
 download.file(url = url, destfile = "data/Rel606.gff.gz")
 gff <- read.gff("data/Rel606.gff.gz")
 
