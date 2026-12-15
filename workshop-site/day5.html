@@ -93,10 +93,16 @@ samtools flagstat SAMPLE.aligned.sorted.bam</code></pre>
       <p>Pick a new sample, load the reference, its BAM, its VCF, and the GFF (see <a href="day4.html">Day 4</a>), and inspect a couple of variants. Do the reads support them?</p>
 
       <h2>5. Compare with the researchers' results</h2>
-      <p>The Lenski long-term evolution experiment (LTEE) has been studied extensively, and the Barrick Lab provides an interactive page for these <em>E. coli</em> populations. Use it to see whether your results agree with what the researchers found.</p>
+      <p>The Barrick Lab has an interactive table of mutations found in the Lenski long-term evolution experiment (LTEE) <em>E. coli</em> populations. Use it to see whether the mutations you called match what the researchers found in the same strains.</p>
       <ul class="link-list">
-        <li><a href="https://barricklab.org/shiny/LTEE-Ecoli/" target="_blank">Barrick Lab: LTEE E. coli results</a><span class="link-desc">Published results to compare with your variant calls</span></li>
+        <li><a href="https://barricklab.org/shiny/LTEE-Ecoli/" target="_blank">Barrick Lab: LTEE Mutations</a><span class="link-desc">Searchable table of LTEE mutations by population, strain, generation, and gene</span></li>
       </ul>
+      <p>On the page you can filter by <strong>Strain</strong>, <strong>Gene</strong>, <strong>Generations</strong>, population (Ara-1 to Ara+6), mutation category, and mutator status. Each row gives the genome <strong>position</strong>, the <strong>mutation</strong> (for example C→T), its type, and the affected gene. The <strong>Download CSV</strong> button saves the filtered table. To compare:</p>
+      <ol>
+        <li>Pick one of your samples and find its strain and generation (the metadata file we use on <a href="day6.html">Day 6</a> lists them).</li>
+        <li>Enter that strain on the Barrick Lab page and note the positions and mutations it lists.</li>
+        <li>Open your sample's filtered VCF and check whether the same positions and base changes appear.</li>
+      </ol>
       <p>Questions to discuss: Do your samples show similar mutations? Where do they differ, and could that be because of our shortcuts (a subsampled dataset, filtering choices, different software)?</p>
 
       <div class="prompt-box">
