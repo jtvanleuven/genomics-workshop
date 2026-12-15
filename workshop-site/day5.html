@@ -22,7 +22,7 @@
     <a href="day2.html">Day 2 — QC &amp; Trimming<span class="day-label">Thu Dec 3</span></a>
     <a href="day3.html">Day 3 — Variant Calling<span class="day-label">Tue Dec 8</span></a>
     <a href="day4.html">Day 4 — Check, IGV &amp; Goose<span class="day-label">Thu Dec 10</span></a>
-    <a href="day5.html">Day 5 — Open Session<span class="day-label">Tue Dec 15</span></a>
+    <a href="day5.html">Day 5 — Recap &amp; Check Results<span class="day-label">Tue Dec 15</span></a>
     <a href="day6.html">Day 6 — R: Wrangling &amp; Plots<span class="day-label">Thu Dec 17</span></a>
   </nav>
   <div class="sidebar-footer">Tues &amp; Thurs · 3:00–5:30 PST<br>IRIC 352 / Zoom</div>
@@ -31,20 +31,91 @@
 <div class="main">
   <header class="page-header">
     <div class="day-tag">Day 5 · Tuesday, December 15</div>
-    <h1>Open Session</h1>
-    <div class="meta"><span>Content to be announced</span></div>
+    <h1>Recap &amp; Checking Results by Hand</h1>
+    <div class="meta"><span>What we've done so far</span><span>Verify goose's re-analysis</span><span>Compare with the published LTEE results</span></div>
   </header>
 
   <div class="content">
+
     <div class="section">
-      <div class="section-title">Coming Soon</div>
-      <p>This session's plan is still being finalized. The R introduction (RStudio setup, reading VCF files, dplyr) now lives on <a href="day6.html">Day 6</a>.</p>
+      <div class="section-title">What We've Done So Far</div>
+      <p>Over four sessions you went from raw sequencing reads to variant calls, and had AI do much of the typing along the way.</p>
+      <figure class="slide-figure">
+        <a href="images/pipeline-overview.png" target="_blank"><img src="images/pipeline-overview.png" alt="Pipeline: sequence reads, quality control, alignment to genome, alignment cleanup, variant calling"></a>
+        <figcaption>The pipeline we followed, from FASTQ to VCF. <em>(Click to enlarge)</em></figcaption>
+      </figure>
+      <table class="schedule-table">
+        <tr><th>Day</th><th>What we did</th><th>Key tools and files</th></tr>
+        <tr><td><a href="day1.html">Day 1</a></td><td>Command line basics, organizing the <code>dc_workshop</code> project, downloading the data</td><td><code>ls</code>, <code>cd</code>, <code>mkdir</code>, FASTQ files</td></tr>
+        <tr><td><a href="day2.html">Day 2</a></td><td>Inspected FASTQ files, ran quality control, trimmed reads, wrote our first loops</td><td>FastQC, MultiQC, fastp, <code>for</code> loops</td></tr>
+        <tr><td><a href="day3.html">Day 3</a></td><td>Aligned reads to the reference, converted and sorted alignments, called variants, then had a chatbot write a script that does it for all 6 samples</td><td>BWA, SAMtools, BCFtools, <code>.sam</code> <code>.bam</code> <code>.vcf</code></td></tr>
+        <tr><td><a href="day4.html">Day 4</a></td><td>Checked the AI-written script's output, viewed an alignment in IGV, set up goose with MindRouter, and had goose re-run the analysis on additional samples</td><td>IGV, GFF annotation, goose, MindRouter</td></tr>
+      </table>
+      <figure class="slide-figure">
+        <a href="images/directory-structure.png" target="_blank"><img src="images/directory-structure.png" alt="dc_workshop directory tree"></a>
+        <figcaption>Your project folder. Results from goose's re-analysis should be in a separate directory so your originals are untouched. <em>(Click to enlarge)</em></figcaption>
+      </figure>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Checking Goose's Results by Hand <span class="badge ai">AI</span></div>
+      <p>An AI agent can run a whole analysis in minutes, but it can also report success when something quietly failed. Today we verify its work ourselves, the same way we checked the Day 3 script. Replace <code>[goose_output]</code> with the directory goose wrote its results to.</p>
+
+      <h2>1. Did every sample finish?</h2>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>cd [goose_output]
+
+ls                       # what did goose create?
+ls *.sorted.bam | wc -l  # number of sorted alignments
+ls *.bai | wc -l         # should match the number of BAMs
+ls *.vcf | wc -l         # number of variant files</code></pre>
+      </div>
+
+      <h2>2. Do the alignments look reasonable?</h2>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>module load samtools
+samtools flagstat SAMPLE.aligned.sorted.bam</code></pre>
+      </div>
+
+      <p>Look at the percentage of reads that mapped. A sample with a very low mapping rate, or an empty file, needs an explanation.</p>
+
+      <h2>3. How many variants per sample?</h2>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>grep -vc "^#" *.vcf      # variant count for each file</code></pre>
+      </div>
+
+      <p>Compare the counts for the original 6 samples against what you got on Day 3 and 4. They should match if goose used the same methods and parameters.</p>
+
+      <h2>4. Look at one in IGV</h2>
+      <p>Pick a new sample, load the reference, its BAM, its VCF, and the GFF (see <a href="day4.html">Day 4</a>), and inspect a couple of variants. Do the reads support them?</p>
+
+      <h2>5. Compare with the researchers' results</h2>
+      <p>The Lenski long-term evolution experiment (LTEE) has been studied extensively, and the Barrick Lab provides an interactive page for these <em>E. coli</em> populations. Use it to see whether your results agree with what the researchers found.</p>
+      <ul class="link-list">
+        <li><a href="https://barricklab.org/shiny/LTEE-Ecoli/" target="_blank">Barrick Lab: LTEE E. coli results</a><span class="link-desc">Published results to compare with your variant calls</span></li>
+      </ul>
+      <p>Questions to discuss: Do your samples show similar mutations? Where do they differ, and could that be because of our shortcuts (a subsampled dataset, filtering choices, different software)?</p>
+
+      <div class="prompt-box">
+        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai, ChatGPT, or your goose session</div>
+        <div class="prompt-text">I re-ran a variant-calling analysis of E. coli LTEE samples and want to sanity-check it. Here are my per-sample variant counts and mapping rates: [paste table]. Based on what is known about the Lenski long-term evolution experiment, what patterns would I expect (for example, how mutation counts relate to generation number), and which of my results look unusual? Tell me what you are sure of and what you are not.</div>
+        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <div class="callout-title">End of Day 5</div>
+      <p>You've now checked an AI's analysis against the raw outputs and against published work. Next session: bring the variant data into R to wrangle and visualize it.</p>
     </div>
 
     <div class="page-nav">
-      <a href="day4.html">← Day 4: Check, Visualize &amp; Meet Goose</a>
+      <a href="day4.html">← Day 4: Check, IGV &amp; Goose</a>
       <a class="next" href="day6.html">Day 6: R →</a>
     </div>
+
   </div>
 </div>
 
