@@ -103,7 +103,7 @@ rm(vcf, vcf_clean)           # keep the environment clean</code></pre>
         <div class="code-header"><span class="code-lang">R</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
         <pre><code>files <- list.files("data/vcfs")
 
-combined_vcfs <- data.frame(matrix(ncol = 24))
+combined_vcfs <- data.frame(matrix(ncol = 25))
 names(combined_vcfs) <- names(vcf_data)
 
 for (i in 1:length(files)) {
