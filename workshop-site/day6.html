@@ -94,30 +94,35 @@ rm(vcf, vcf_clean)           # keep the environment clean</code></pre>
 
       <div class="prompt-box">
         <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai or ChatGPT</div>
-        <div class="prompt-text">Write R code that reads all VCF files in the directory "data/vcfs/" using the vcfR package, extracts the variant table ($fix) from each using vcfR2tidy(), adds a column called "ID" with the sample name extracted from the filename (everything before the first underscore), and combines all samples into a single data frame called combined_vcfs. Use a for loop. Remove intermediate objects to keep the environment clean. Show how to verify all 6 samples are present using table().</div>
+        <div class="prompt-text">Write R code that reads all VCF files in the directory "data/vcfs/" using the vcfR package, extracts the variant table ($fix) from each using vcfR2tidy(), adds a column called "ID" with the sample name extracted from the filename (everything before the first underscore), and combines all samples into a single data frame called combined_vcfs. Use a for loop and combine the results with dplyr::bind_rows() so that files with different columns still combine. Remove intermediate objects to keep the environment clean. Show how to verify all 6 samples are present using table().</div>
         <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
       </div>
 
       <h2>What the loop looks like</h2>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">R</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>files <- list.files("data/vcfs")
+        <pre><code>files <- list.files("data/vcfs", full.names = TRUE)
 
-combined_vcfs <- data.frame(matrix(ncol = 25))
-names(combined_vcfs) <- names(vcf_data)
+vcf_list <- list()
 
-for (i in 1:length(files)) {
-  file <- files[i]
-  vcf <- read.vcfR(paste("data/vcfs/", file, sep = ""))
+for (file in files) {
+  vcf <- read.vcfR(file)
   vcf_clean <- vcfR2tidy(vcf)
   vcf_data <- vcf_clean$fix
-  vcf_data$ID <- str_split(file, "_", simplify = T)[1]
-  rm(vcf, vcf_clean, file)
-  combined_vcfs <- rbind(combined_vcfs, vcf_data)
+  vcf_data$ID <- str_split(basename(file), "_", simplify = T)[1]
+  vcf_list[[file]] <- vcf_data
+  rm(vcf, vcf_clean, vcf_data)
 }
 
-combined_vcfs <- combined_vcfs %>% filter(!is.na(CHROM))
+# bind_rows matches columns by name and fills any that are missing with NA
+combined_vcfs <- bind_rows(vcf_list)
+rm(vcf_list)
+
 table(combined_vcfs$ID)</code></pre>
+      </div>
+      <div class="callout tip">
+        <div class="callout-title">Why bind_rows() instead of rbind()?</div>
+        <p>Not every VCF has exactly the same columns (for example, one sample may lack the <code>FS</code> field). <code>rbind()</code> fails if the columns differ. <code>bind_rows()</code> from dplyr matches columns by name and fills the gaps with <code>NA</code>.</p>
       </div>
     </div>
 
