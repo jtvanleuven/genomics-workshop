@@ -101,12 +101,12 @@ rm(vcf, vcf_clean)           # keep the environment clean</code></pre>
       <h2>What the loop looks like</h2>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">R</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre><code>files <- list.files("data/vcfs", full.names = TRUE)
+        <pre><code>files <- list.files("data/vcfs")
 
 vcf_list <- list()
 
 for (file in files) {
-  vcf <- read.vcfR(file)
+  vcf <- read.vcfR(paste("data/vcfs/", file, sep = ""))
   vcf_clean <- vcfR2tidy(vcf)
   vcf_data <- vcf_clean$fix
   vcf_data$ID <- str_split(basename(file), "_", simplify = T)[1]
