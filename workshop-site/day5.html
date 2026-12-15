@@ -112,6 +112,32 @@ samtools flagstat SAMPLE.aligned.sorted.bam</code></pre>
       </div>
     </div>
 
+    <div class="section">
+      <div class="section-title">Why Didn't We Find Any Structural Variants?</div>
+      <p>The Barrick Lab table includes mutation categories such as <strong>mobile element insertion</strong>, <strong>large deletion</strong>, <strong>large amplification</strong>, and <strong>inversion</strong>. Our VCF files contain none of these. That's not a mistake in your analysis. It's a limit of the method.</p>
+      <ul>
+        <li><strong>What we used:</strong> <code>bcftools mpileup</code> and <code>bcftools call</code> examine one position at a time. They are good at SNPs and small insertions and deletions.</li>
+        <li><strong>What structural variants look like:</strong> large events leave their evidence in the alignment itself: reads that are only partly aligned (soft-clipped), reads that span a new junction, and sudden changes in coverage.</li>
+        <li><strong>What we didn't use:</strong> our pipeline aligned one read file per sample, so information from read pairs was never available.</li>
+      </ul>
+
+      <h2>A fair comparison</h2>
+      <p>On the Barrick Lab page, limit <strong>Mutation categories shown</strong> to SNPs and small indels before comparing with your VCF. Differences you still see are then about your pipeline, not about the missing structural variants.</p>
+
+      <h2>See it in IGV</h2>
+      <ol>
+        <li>On the Barrick Lab page, find a large deletion or an IS insertion in one of your samples' strains and note its position.</li>
+        <li>In IGV, go to that position in your sample's BAM.</li>
+        <li>For a deletion, look for coverage dropping across the region. For an insertion, look for reads that are only partly aligned near the position (IGV can show soft-clipped bases from its preferences).</li>
+      </ol>
+
+      <div class="prompt-box">
+        <div class="prompt-label">🤖 AI Prompt — copy and paste into Claude.ai, ChatGPT, or your goose session</div>
+        <div class="prompt-text">My E. coli variant calling pipeline used bwa mem, samtools, and bcftools mpileup/call on single-end reads, and it found SNPs and small indels but no structural variants (IS insertions, large deletions, amplifications, inversions). Explain why this pipeline can't detect them, and what kinds of evidence in a BAM file (coverage, soft-clipped reads, discordant read pairs) a structural variant caller would use. Then suggest tools designed for bacterial resequencing data, and tell me what you are unsure about.</div>
+        <button class="prompt-copy" onclick="copyPrompt(this)">Copy prompt</button>
+      </div>
+    </div>
+
     <div class="callout tip">
       <div class="callout-title">End of Day 5</div>
       <p>You've now checked an AI's analysis against the raw outputs and against published work. Next session: bring the variant data into R to wrangle and visualize it.</p>
