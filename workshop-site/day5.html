@@ -121,6 +121,12 @@ samtools flagstat SAMPLE.aligned.sorted.bam</code></pre>
         <li><strong>What we didn't use:</strong> our pipeline aligned one read file per sample, so information from read pairs was never available.</li>
       </ul>
 
+      <h2>Tools that do detect them</h2>
+      <ul class="link-list">
+        <li><a href="https://github.com/barricklab/breseq" target="_blank">breseq</a><span class="link-desc">Barrick Lab pipeline for resequencing haploid microbial genomes</span></li>
+        <li><a href="https://github.com/robinjugas/ProcaryaSV" target="_blank">ProcaryaSV</a><span class="link-desc">Structural variant detection pipeline for bacterial genomes from short reads (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11234778/" target="_blank">paper</a>)</span></li>
+      </ul>
+
       <h2>A fair comparison</h2>
       <p>On the Barrick Lab page, limit <strong>Mutation categories shown</strong> to SNPs and small indels before comparing with your VCF. Differences you still see are then about your pipeline, not about the missing structural variants.</p>
 
